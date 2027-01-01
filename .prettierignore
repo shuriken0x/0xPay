@@ -68,3 +68,8 @@ assets/
 .playwright-mcp
 .deploy
 .agents
+
+# Standalone Docusaurus documentation site
+docs/.docusaurus
+docs/build
+docs/package-lock.json

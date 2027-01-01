@@ -10,6 +10,7 @@ out-tsc
 *.tsbuildinfo
 
 docs/node_modules
+docs/.docusaurus
 
 # dependencies
 node_modules
