@@ -19,7 +19,6 @@ Each supported entity has its own webhook configuration:
 
 - Invoice
 - Charge
-- Payout
 
 For every entity, you can configure:
 
@@ -65,7 +64,7 @@ typically do not require an additional Retrieve API request.
 
 Examples:
 
-- `invoice:payment:*`
+- `invoice:payment:*` (including `invoice:payment:late`, which is opt-in and only delivered when explicitly subscribed)
 - `charge:payment:*`
 
 ---
@@ -126,6 +125,9 @@ Your endpoint must:
 - Respond with a `2xx` status code.
 - Verify the webhook signature.
 - Process webhook notifications idempotently.
+
+In the Admin Console (`/admin/webhooks`), you can inspect delivery attempts and response details, send a **Test
+Webhook** to verify your integration, and use **Replay** to redeliver failed or abandoned notifications.
 
 ---
 

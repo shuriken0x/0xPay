@@ -30,10 +30,10 @@ minimal external dependencies and maximum control.
 - **No Third-Party APIs**  
   The gateway operates without external payment providers or custodial services, reducing dependency and external risk.
 
-- **White-Label Architecture**  
-  The gateway does not enforce any predefined checkout interface or payment flow. Merchants fully control how payments
-  are displayed and integrated, including UI, checkout logic, and presentation of payment details such as addresses,
-  amounts, and QR codes.
+- **White-Label Architecture & Hosted Checkout**  
+  0xPay offers **both** a built-in **Hosted Invoice Checkout** (`/invoice/:id`) and a headless **White-Label API** for
+  custom payment UIs. Merchants can redirect customers directly to the hosted checkout page or fully control UI,
+  checkout logic, addresses, amounts, and QR codes via the API.
 
 ---
 
@@ -48,9 +48,6 @@ minimal external dependencies and maximum control.
 
 - **Reliable Webhooks**  
   Guaranteed delivery with retry mechanism, ordered event processing, and idempotency support.
-
-- **Telegram Notifications**  
-  Real-time payment and system alerts can be delivered via Telegram for operational monitoring.
 
 ---
 
@@ -156,32 +153,22 @@ accumulation under a single entity.
 
 👉 See full details in the [Charge](./core-concepts/charge.md) section.
 
-## Forwarding (Automated Sweeping)
+## Double-Entry Ledger
 
-The gateway includes an automated Forwarding mechanism that periodically consolidates user funds and transfers eligible
-balances to configured cold wallets.
+All balance changes are recorded in an append-only, double-entry ledger using minor-unit integer accounting
+(`numeric(78, 0)` in PostgreSQL with zero floating-point math). Every transaction enforces a strict zero-sum invariant
+per `(tx_id, blockchain, token)` with deterministic account locking and idempotent blockchain reorganization reversals.
 
-Forwarding is used to reduce hot wallet exposure and improve operational security by sweeping funds based on
-configurable balance thresholds per token and network.
+👉 See full details in the [Double-Entry Ledger](./system-behavior/ledger.md) section.
 
-👉 See full details in the [Forwarding](./system-behavior/forwarding.md) section.
+## Treasury & Forwarding
 
-## Payout API
+The gateway includes an automated Treasury & Forwarding system that periodically consolidates funds and sweeps eligible
+balances to configured cold wallets using dual-threshold rules (minimum wallet balance and minimum total balance per
+token + network pair). It also handles **Delta Energy Funding** (automated native gas/energy top-ups before token sweeps)
+and **UTXO consolidation** for Bitcoin, Litecoin, and Dogecoin.
 
-Payouts provide a simple way to programmatically send cryptocurrency payments to external wallet addresses.
-
-Unlike Invoices and Charges, which handle incoming payments, Payouts are designed for outgoing transfers and automated
-payment distribution.
-
-Key capabilities include:
-
-- Fixed-amount payouts in supported tokens and networks
-- Webhook-based payout lifecycle tracking
-- Automated withdrawal and transfer flows
-- Integration with existing project authentication and configuration
-- Support for treasury and operational payment scenarios
-
-👉 Learn more in the [Payout](./core-concepts/payout.md) documentation.
+👉 See full details in the [Treasury & Forwarding](./system-behavior/forwarding.md) section.
 
 ## Technology Stack
 
@@ -203,8 +190,8 @@ maintainability.
 ### Architecture Overview
 
 The system is designed as a modular backend service with transactional background processing (webhook delivery, block
-indexing, energy funding, automated sweeping, and payouts). Redis handles sessions and rate limiting, while `pg-boss`
-executes transactional queues directly inside PostgreSQL alongside the double-entry ledger.
+indexing, energy funding, automated sweeping, and UTXO consolidation). Redis handles sessions and rate limiting, while
+`pg-boss` executes transactional queues directly inside PostgreSQL alongside the double-entry ledger.
 
 ---
 

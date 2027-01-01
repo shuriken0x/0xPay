@@ -34,19 +34,24 @@ Before creating invoices or charges, a project must be configured in the admin p
 Available settings:
 
 - **Project ID** — identifier used for API authentication
-- **Project Secret** — secret key used for both API authentication and webhook signature verification
-- **Webhook URL** — endpoint for receiving payment events
+- **Project Secret** — generated automatically when a project is created in the Admin Console (revealed once) and used
+  for both Basic Auth (`PROJECT_ID:PROJECT_SECRET`) and HMAC-SHA256 webhook signature verification
+- **Webhook URL & Events** — per-entity webhook configuration for **Invoice** and **Charge**
 - **Invoice Tolerance Percent** — allowed deviation for marking an invoice as paid
+
+You can also trigger a built-in **Test Webhook** delivery from the Admin Console to verify your endpoint and signature
+handling before accepting live payments.
 
 ---
 
 ## Security Model
 
-The **Project Secret** is used in two ways:
+The **Project Secret** is generated once when a project is created and should be stored securely. It is used in two
+ways:
 
-- **API Authentication** — validates incoming requests to the gateway
-- **Webhook Verification** — used by the merchant system to verify that incoming webhook events are genuinely sent by
-  the gateway
+- **API Authentication** — validates incoming requests using HTTP Basic Auth (`PROJECT_ID:PROJECT_SECRET`)
+- **Webhook Verification** — signs outgoing webhook payloads with HMAC-SHA256 (`X-Webhook-Signature`) so the merchant
+  system can verify that events are genuinely sent by the gateway
 
 This ensures secure communication in both directions between the merchant and the gateway.
 

@@ -49,6 +49,9 @@ curl -X POST "$OXPAY_URL/api/charge/create" \
   }'
 ```
 
+You may pass an optional `Idempotency-Key` HTTP header to guarantee idempotent charge creation per project. Retrying a
+request with the same key returns the existing charge instead of allocating a new set of addresses.
+
 > **Using `reference`**
 >
 > The `reference` field is not interpreted by the gateway and is returned unchanged in Retrieve API responses and
@@ -94,7 +97,8 @@ The Charge object represents a permanent set of deposit addresses assigned to a 
 	"optimism": "0x4b3b7d448a36e1fd21104c116f98043f4f9112d9",
 	"solana": "9Lfo7WewNYofRB9UZhPQ2efbtRw42UF1VhYE8KVRdLWb",
 	"ton": "UQBuTgz3aJaQktQqmQdGXXhmEnfxmg_Y_z1LQ8MRaZA7zV7y",
-	"ripple": "rJ8WwCaSY1M1mxXrKJ5FHxv27eFsiaUqBw"
+	"ripple": "rJ8WwCaSY1M1mxXrKJ5FHxv27eFsiaUqBw",
+	"monero": "888tNkZrPN6JsEgekjMnABU4TBzc2Dt29EPAvkRxbANsAnjyPbb3iQ1YBRk1UXcdRsiKc9dhwMVgN5S9cQUiyoogDavup3H"
   },
   "projectId": "019fc3f9-73a0-71e8-990a-866bbb00db80",
   "createdAt": "2026-08-02T19:35:33.035Z"

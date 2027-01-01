@@ -52,9 +52,12 @@ curl -X POST "$OXPAY_URL/api/invoice/create" \
 | ---------------- | ---------------- | ------------------------------------------------------------------------------------------- |
 | `token`          | `string`         | Cryptocurrency token used for payment (e.g. ETH, BTC).                                      |
 | `blockchain`     | `string`         | Blockchain network where the payment will be processed (e.g. ethereum).                     |
-| `price.amount`   | `string`         | Invoice amount in fiat currency defined by the merchant.                                    |
-| `price.currency` | `string`         | Fiat currency code used for pricing (e.g. USD, EUR).                                        |
+| `price.amount`   | `string`         | Invoice amount defined by the merchant.                                                     |
+| `price.currency` | `string`         | Fiat currency code (`USD`, `EUR`, `RUB`) or a supported cryptocurrency token symbol.        |
 | `reference`      | `string \| null` | Merchant-defined data used to associate gateway entities with internal application records. |
+
+You may also pass an optional `Idempotency-Key` HTTP header to guarantee idempotent invoice creation per project.
+Retrying a request with the same key returns the existing invoice instead of creating a duplicate.
 
 > **Using `reference`**
 >
@@ -179,7 +182,21 @@ curl -X GET \
 
 Returns an [Invoice Object](#invoice-object).
 
-## Building a Payment Page
+## Hosted Checkout Page
+
+0xPay includes a built-in hosted checkout page at `/invoice/<id>` that can be shared directly with customers without
+building a custom payment UI.
+
+Key features of the hosted checkout page:
+
+- **Live status polling** — automatically updates payment progress, confirmations, and final status.
+- **Countdown timer** — displays the remaining time until the invoice expires.
+- **`ROUND_UP` amount formatting** — rounds the displayed crypto amount upward so truncation never causes an
+  underpayment.
+- **Memo / `DestinationTag` alerts** — prominently highlights required memos/tags for networks such as TON and XRP.
+- **Explorer links** — provides direct links to view detected transactions on the corresponding block explorer.
+
+## Building a Custom Payment Page
 
 To build a custom payment page, use the Invoice object returned by the API.
 

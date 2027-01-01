@@ -29,9 +29,22 @@ docker login
 
 ## Configuration
 
-Before deployment, configure the `settings.yaml` file.
+Copy the example configuration file and populate your deployment settings:
 
-This is the main configuration file of 0xPay. It defines blockchain networks, infrastructure services, deployment settings, backups, SSH access, and other system options.
+```shell
+cp settings.example.yaml settings.yaml
+```
+
+`settings.yaml` is the main configuration file of 0xPay. It defines:
+
+- `sessionSecret` — secret used to sign Admin Console sessions.
+- `masterSeed` — separate 64-character hex seed used for deterministic wallet derivation.
+- `jwtPrivateKey` — private key used for signing internal tokens.
+- `networks` — enabled blockchain networks and their RPC endpoints.
+- `deployment.ssh` — target server SSH connection settings.
+- `deployment.restic` — backup repository and credentials configuration.
+
+> Never commit `settings.yaml`, `dev-settings.yaml`, `.env*`, or any keys/secrets to version control.
 
 ### Blockchain Networks
 
@@ -49,9 +62,15 @@ networks:
 
 Only enabled networks are initialized during startup.
 
-## Deployment
+## Provisioning & Deployment
 
-After completing the configuration, build the Docker images and deploy the application.
+On a fresh server, run initial provisioning first:
+
+```shell
+pnpm ops:setup
+```
+
+Then build the Docker images and deploy the application:
 
 ```shell
 pnpm ops:build-images
@@ -66,6 +85,19 @@ Before starting the deployment, configure the following DNS A records:
 - `<your-domain>` → `<server-ip>`
 - `metrics.<your-domain>` → `<server-ip>`
 
+## Local Development
+
+To run 0xPay locally for development:
+
+```shell
+cp dev-settings.example.yaml dev-settings.yaml
+pnpm install
+pnpm dev:stack:infra
+pnpm api:drizzle:migrate
+pnpm dev
+```
+
 ## Next Steps
 
-Once the deployment is complete, open the Admin Panel and create your first Project to start accepting payments.
+Once the deployment is complete, open the Admin Console (`/admin`) and create your first Project to start accepting
+payments.
