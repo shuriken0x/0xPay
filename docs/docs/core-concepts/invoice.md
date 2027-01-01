@@ -33,8 +33,8 @@ invoice resolution is determined based on confirmed blockchain transactions or e
 Creates a new invoice and returns the created Invoice object.
 
 ```shell title="Request"
-curl -X POST "$OXPAY_URL/api/invoice/create" \
-  -u "$OXPAY_PROJECT_ID:$OXPAY_PROJECT_SECRET" \
+curl -X POST "$ZERO_PAY_URL/api/invoice/create" \
+  -u "$ZERO_PAY_PROJECT_ID:$ZERO_PAY_PROJECT_SECRET" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: order-1042" \
   -d '{
@@ -176,8 +176,8 @@ To retrieve an invoice, provide its unique identifier in the `id` query paramete
 
 ```shell title="Request"
 curl -X GET \
-  "$OXPAY_URL/api/invoice/retrieve?id=705cbb0a-50bb-4bbc-a2c2-50b038596e3e" \
-  -u "$OXPAY_PROJECT_ID:$OXPAY_PROJECT_SECRET"
+  "$ZERO_PAY_URL/api/invoice/retrieve?id=705cbb0a-50bb-4bbc-a2c2-50b038596e3e" \
+  -u "$ZERO_PAY_PROJECT_ID:$ZERO_PAY_PROJECT_SECRET"
 ```
 
 Returns an [Invoice Object](#invoice-object).

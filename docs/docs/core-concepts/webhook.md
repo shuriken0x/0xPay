@@ -174,7 +174,7 @@ Requests with an invalid signature must be rejected.
 class WebhookSignatureVerifier implements CanActivate {
   protected logger = new Logger(WebhookSignatureVerifier.name);
   protected static readonly signatureHeader = "X-Webhook-Signature";
-  protected static readonly secret = process.env.OXPAY_PROJECT_SECRET;
+  protected static readonly secret = process.env.ZERO_PAY_PROJECT_SECRET;
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<RawBodyRequest<Request>>();

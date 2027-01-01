@@ -23,8 +23,8 @@ reported independently through payment-level webhook events.
 Creates a new Charge and returns the created Charge object.
 
 ```shell title="Request"
-curl -X POST "$OXPAY_URL/api/charge/create" \
-  -u "$OXPAY_PROJECT_ID:$OXPAY_PROJECT_SECRET" \
+curl -X POST "$ZERO_PAY_URL/api/charge/create" \
+  -u "$ZERO_PAY_PROJECT_ID:$ZERO_PAY_PROJECT_SECRET" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: charge-user-42" \
   -d '{
@@ -115,8 +115,8 @@ To retrieve a Charge, provide its unique identifier in the `id` query parameter.
 
 ```shell title="Request"
 curl -X GET \
-  "$OXPAY_URL/api/charge/retrieve?id=cedb1171-66b1-4eae-8781-4ff3362f3e5c" \
-  -u "$OXPAY_PROJECT_ID:$OXPAY_PROJECT_SECRET"
+  "$ZERO_PAY_URL/api/charge/retrieve?id=cedb1171-66b1-4eae-8781-4ff3362f3e5c" \
+  -u "$ZERO_PAY_PROJECT_ID:$ZERO_PAY_PROJECT_SECRET"
 ```
 
 Returns a [Charge Object](#charge-object).
