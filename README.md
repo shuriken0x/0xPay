@@ -4,6 +4,8 @@ Self-hosted, non-custodial multi-chain cryptocurrency payment gateway engineered
 
 Built with **TypeScript 7**, **NestJS 12**, **Drizzle ORM**, **PostgreSQL 19 (`pg-boss`)**, **Next.js 16**, and an **append-only Double-Entry Ledger** across **7 blockchain families (15 networks)**.
 
+**Documentation:** [https://shuriken0x.github.io/0xPay/](https://shuriken0x.github.io/0xPay/)
+
 ---
 
 ## Architecture
@@ -77,7 +79,7 @@ flowchart LR
 ├── tools/
 │   └── devops/     # Server provisioning, Docker Compose rendering, deploys, restic backups, VM tests
 ├── deployment/     # Production Docker Compose & Nginx/Traefik configs
-└── docs/
+└── docs/           # Docusaurus documentation site (source in docs/docs/)
     └── openapi.yaml
 ```
 

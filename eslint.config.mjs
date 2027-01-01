@@ -38,6 +38,7 @@ export default defineConfig([
     "**/playwright-report/**",
     "**/test-results/**",
     "**/.deploy/**",
+    "docs/**",
   ]),
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

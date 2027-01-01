@@ -1,0 +1,63 @@
+---
+title: Admin Panel
+sidebar_position: 1
+---
+
+# Admin Panel
+import {ZoomableImage} from '@site/src/components/zoomable-image';
+
+
+`0xPay` includes a built-in Admin Console (`/admin`) for managing projects, monitoring incoming payments, auditing the
+double-entry ledger, and operating treasury sweeps from a single interface.
+
+## Sections
+
+- **Overview & Ledger Integrity** — live system metrics and double-entry integrity status.
+- **Projects** — project creation (one-time secret reveal), tolerance settings, webhook configuration, and test
+  webhook trigger.
+- **Invoices & Charges** — status tracking, hosted checkout links (`/invoice/[id]`), and deposit addresses.
+- **Deposits & Transactions** — incoming on-chain transfer and confirmation tracking.
+- **Ledger Explorer** — inspect append-only accounts and double-entry transactions.
+- **Treasury** — forwarding thresholds, manual sweep trigger, energy fundings, and withdrawals.
+- **Webhooks** — delivery logs and one-click replay.
+- **Networks** — enabled chain status and manual block rescan.
+
+
+
+
+<ZoomableImage
+  images={[
+    {
+      src: "images/screenshots/dashboard.png",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "images/screenshots/projects.png",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "images/screenshots/invoices.png",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "images/screenshots/ledger.png",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "images/screenshots/treasury.png",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "images/screenshots/networks.png",
+      width: 1440,
+      height: 900,
+    },
+  ]}
+/>
+
+
