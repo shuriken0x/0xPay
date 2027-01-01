@@ -10,6 +10,7 @@ export default function HomePage() {
         height: "100vh",
         margin: "0 auto",
         padding: "96px 24px",
+        backgroundImage: "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(37, 99, 235, 0.14), transparent 70%)",
       }}
     >
       {/* Hero */}
@@ -47,7 +48,7 @@ export default function HomePage() {
             fontSize: 22,
             maxWidth: 720,
             margin: "0 auto",
-            color: "var(--ifm-color-emphasis-700)",
+            color: "var(--ifm-font-color-secondary)",
             lineHeight: 1.7,
           }}
         >
@@ -64,11 +65,7 @@ export default function HomePage() {
             flexWrap: "wrap",
           }}
         >
-          <Link
-            className="button button--primary button--lg"
-            to="/docs/overview"
-            style={{ backgroundColor: "#3A6FF8" }}
-          >
+          <Link className="button button--primary button--lg" to="/docs/overview">
             Overview
           </Link>
 
