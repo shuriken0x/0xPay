@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Prepare dev settings for schema checks
+        run: cp dev-settings.example.yaml dev-settings.yaml
+
       - name: Verify (typecheck, lint, unit tests, build)
         run: pnpm verify
 
