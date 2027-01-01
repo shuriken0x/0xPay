@@ -1,0 +1,23 @@
+{
+  "name": "@app/mq",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 ."
+  },
+  "dependencies": {
+    "@app/share": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "ms": "catalog:",
+    "pg-boss": "catalog:"
+  },
+  "devDependencies": {
+    "@types/ms": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "stream",
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "vitest.shared.ts",
+    "vitest.config.ts",
+    "eslint.config.mjs",
+    ".prettierrc"
+  ],
+  "tasks": {
+    "transit": {
+      "dependsOn": [
+        "^transit"
+      ]
+    },
+    "build": {
+      "dependsOn": [
+        "^build",
+        "transit"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "transit"
+      ],
+      "outputs": [
+        "coverage/**"
+      ]
+    },
+    "test:int": {
+      "dependsOn": [
+        "transit"
+      ],
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "passThroughEnv": ["E2E_*", "DEV_SETTINGS_FILE", "CI"]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "transit"
+      ]
+    },
+    "lint": {
+      "dependsOn": [
+        "^lint"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "env": ["API_PORT", "WEB_PORT", "DEV_PROXY_URL", "DEV_SESSION_COOKIE_NAME", "DEV_SETTINGS_FILE", "DEV_NEXT_DIST_DIR"]
+    }
+  }
+}

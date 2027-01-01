@@ -1,0 +1,3 @@
+interface:
+  display_name: "TypeScript Web Monorepo"
+  short_description: "Workflow, API, pagination, persistence, and UI conventions for TypeScript web monorepos"

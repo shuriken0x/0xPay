@@ -1,0 +1,45 @@
+{
+  "name": "@app/web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev --port ${WEB_PORT:-3020}",
+    "start": "next start --port ${WEB_PORT:-3000}",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 ."
+  },
+  "dependencies": {
+    "@app/share": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "date-fns": "catalog:",
+    "jose": "catalog:",
+    "lodash-es": "catalog:",
+    "lucide-react": "catalog:",
+    "ms": "catalog:",
+    "next": "catalog:",
+    "nuqs": "catalog:",
+    "qs": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/jsdom": "catalog:",
+    "@types/lodash-es": "catalog:",
+    "@types/ms": "catalog:",
+    "@types/node": "catalog:",
+    "@types/qs": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^5.1.1",
+    "jsdom": "catalog:",
+    "postcss": "^8.5.35",
+    "tailwindcss": "catalog:",
+    "vitest": "catalog:"
+  }
+}

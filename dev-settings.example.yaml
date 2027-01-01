@@ -1,0 +1,56 @@
+# Copy this file to dev-settings.yaml and adjust ports/credentials if needed.
+# dev-settings.yaml is git-ignored and read by tools/dev-stack-config.ts and apps/api.
+
+project:
+  name: 0xpay
+
+ports:
+  proxy: 3200
+  # Optional local HTTPS proxy port (enables dev-docker-compose.https.yaml / mkcert)
+  # proxyHttps: 3543
+  web: 3020
+  api: 8020
+  postgres: 5420
+  redis: 6320
+  nginx: 8820
+
+postgres:
+  host: 127.0.0.1
+  port: 5420
+  db: 0xpaydb
+  user: postgres
+  password: devpassword
+
+redis:
+  host: 127.0.0.1
+  port: 6320
+  db: 0
+
+api:
+  user: admin@local.test
+  password: adminpassword
+  # Replace with a unique 64-character secret for your environment
+  sessionSecret: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  # Separate 64-char hex HD wallet master seed (never tied to sessionSecret)
+  masterSeed: "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+  jwtPrivateKey: "dev-jwt-private-key-change-me"
+
+# Optional blockchain RPC configuration (only enabled networks are initialized at startup)
+# networks:
+#   ethereum:
+#     enabled: true
+#     rpcUrl: "http://127.0.0.1:8545"
+#   bitcoin:
+#     enabled: true
+#     rpcUrl: "http://rpc:rpc@127.0.0.1:8332"
+#   solana:
+#     enabled: true
+#     rpcUrl: "http://127.0.0.1:8899"
+#   tron:
+#     enabled: true
+#     rpcUrl: "http://127.0.0.1:9090"
+
+# Optional extra SAN hosts/IPs for local mkcert certificates (used with ports.proxyHttps)
+# https:
+#   hosts:
+#     - 192.168.1.100

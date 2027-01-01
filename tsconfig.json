@@ -1,0 +1,5 @@
+{
+  "//": "Root tsconfig for the editor and shadcn CLI (resolves components.json aliases). Packages use their own tsconfig.json.",
+  "extends": "./tsconfig.base.json",
+  "files": []
+}

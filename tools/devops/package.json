@@ -1,0 +1,45 @@
+{
+  "name": "@app/devops",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-images": "tsx src/build-images.ts",
+    "setup": "tsx src/setup.ts",
+    "deploy": "tsx src/deploy.ts",
+    "dump": "tsx src/dump.ts",
+    "restore": "tsx src/restore.ts",
+    "prune": "tsx src/prune.ts",
+    "healthcheck": "tsx src/healthcheck.ts",
+    "status": "tsx src/status.ts",
+    "logs": "tsx src/logs.ts",
+    "sql": "tsx src/sql.ts",
+    "cleanup": "tsx src/cleanup.ts",
+    "vm:test": "tsx src/vm-test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@app/share": "workspace:*",
+    "async": "catalog:",
+    "bytes": "catalog:",
+    "commander": "^14.0.3",
+    "consola": "^3.4.2",
+    "js-yaml": "catalog:",
+    "lodash-es": "catalog:",
+    "ms": "catalog:",
+    "node-ssh": "^13.2.1",
+    "zod": "catalog:",
+    "zx": "^8.8.5"
+  },
+  "devDependencies": {
+    "@types/async": "catalog:",
+    "@types/bytes": "catalog:",
+    "@types/js-yaml": "catalog:",
+    "@types/lodash-es": "catalog:",
+    "@types/ms": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

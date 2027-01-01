@@ -1,0 +1,28 @@
+{
+  "name": "@app/share",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 ."
+  },
+  "dependencies": {
+    "decimal.js": "catalog:",
+    "drizzle-orm": "catalog:",
+    "ky": "catalog:",
+    "ms": "catalog:",
+    "retry": "^0.13.1",
+    "serialize-error": "catalog:",
+    "tldts": "^7.6.10",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/ms": "catalog:",
+    "@types/node": "catalog:",
+    "@types/retry": "^0.12.5",
+    "vitest": "catalog:"
+  }
+}

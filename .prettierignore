@@ -1,0 +1,70 @@
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+media
+.env*
+**/dist
+**/standalone
+cache
+# compiled output
+tmp
+out-tsc
+.git
+
+# dependencies
+node_modules
+
+# Turborepo
+.turbo
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+**/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+test-output
+
+# Next.js
+.next
+**/.next
+.next-dev
+**/.next-dev
+out
+# Markdown is formatted by hand
+*.md
+
+**/*.mmdb
+
+deployment/
+assets/
+
+**/*.json
+
+# Agent artifacts, local deployment state and tool output
+.artifacts
+.playwright-mcp
+.deploy
+.agents

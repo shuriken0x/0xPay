@@ -1,0 +1,76 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["tools/*.ts", "vitest.shared.ts"],
+      "ignoreDependencies": ["lint-staged"]
+    },
+    "apps/api": {
+      "entry": [
+        "src/main.ts",
+        "drizzle.config.ts",
+        "scripts/*.ts",
+        "test/**/*.ts"
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
+      "ignoreDependencies": [
+        "@app/chains",
+        "@app/mq",
+        "@app/share",
+        "@solana/spl-token",
+        "@solana/web3.js",
+        "@ton/core",
+        "@ton/crypto",
+        "@ton/ton",
+        "bip32",
+        "bitcoinjs-lib",
+        "bs58",
+        "decimal.js",
+        "ethers",
+        "ky",
+        "serialize-error",
+        "tiny-secp256k1",
+        "tronweb",
+        "xrpl"
+      ]
+    },
+    "apps/web": {
+      "entry": ["next.config.mjs", "postcss.config.mjs", "vitest.config.ts", "src/app/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["@app/share", "@tailwindcss/postcss", "postcss", "tailwindcss"]
+    },
+    "apps/e2e": {
+      "entry": [
+        "playwright.config.ts",
+        "src/harness/index.ts",
+        "src/project/global-setup.ts",
+        "src/project/global-teardown.ts",
+        "src/project/test.ts",
+        "src/specs/**/*.spec.ts"
+      ],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@app/share"]
+    },
+    "libs/share": {
+      "entry": ["src/index.ts", "src/lib/**/*.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "libs/mq": {
+      "entry": ["src/index.ts", "src/lib/**/*.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@app/share"]
+    },
+    "libs/chains": {
+      "entry": ["src/index.ts", "src/lib/**/*.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@app/share"]
+    },
+    "tools/devops": {
+      "entry": ["src/*.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@app/share"]
+    }
+  },
+  "ignore": ["**/*.d.ts", "apps/api/src/db/migrations/**", ".agents/hooks/**"],
+  "ignoreBinaries": ["shellcheck", "qemu-system-x86_64", "anvil", "surfpool", "docker"]
+}

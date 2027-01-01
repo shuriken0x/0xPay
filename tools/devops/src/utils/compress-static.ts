@@ -1,0 +1,32 @@
+export function buildCompressStaticCommand(opts?: { force?: boolean }): string {
+  const force = opts?.force ? "1" : "0"
+  return [
+    "set -eu",
+    `force=${force}`,
+    "compressed=0",
+    "skipped=0",
+    "removed=0",
+    "tmp=$(mktemp)",
+    "trap 'rm -f \"$tmp\"' EXIT",
+    'find deployment/static -type f -name "*.gz" > "$tmp"',
+    "while IFS= read -r gz; do",
+    '  src="${gz%.gz}"',
+    '  if [ ! -f "$src" ]; then',
+    '    rm -f "$gz"',
+    "    removed=$((removed + 1))",
+    "  fi",
+    'done < "$tmp"',
+    'find deployment/static -type f \\( -name "*.js" -o -name "*.css" -o -name "*.json" -o -name "*.xml" -o -name "*.svg" -o -name "*.wasm" -o -name "*.txt" \\) > "$tmp"',
+    "while IFS= read -r f; do",
+    '  gz="$f.gz"',
+    '  if [ "$force" = "1" ] || [ ! -f "$gz" ] || [ "$(stat -c %Y "$f")" != "$(stat -c %Y "$gz")" ]; then',
+    '    gzip -6 -k -f "$f" && touch -r "$f" "$gz"',
+    "    compressed=$((compressed + 1))",
+    "  else",
+    "    skipped=$((skipped + 1))",
+    "  fi",
+    'done < "$tmp"',
+    "chmod -R u=rwX,go=rX deployment/static",
+    'echo "compress-static: compressed=$compressed skipped=$skipped removed=$removed"',
+  ].join("\n")
+}

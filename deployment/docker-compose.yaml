@@ -1,0 +1,162 @@
+# Base of the production compose project. `pnpm run ops:deploy` (tools/devops/src/deploy.ts) completes it from
+# settings.yaml: api image, one service per platform frontend (routed by web.domain),
+# postgres credentials, basic auth for metrics. TLS is terminated by Cloudflare (Flexible), traefik listens on :80.
+services:
+  traefik:
+    image: traefik:v3.8
+    container_name: traefik
+    ports:
+      - "80:80"
+    command:
+      - "--ping"
+      - "--log.level=INFO"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--entrypoints.web.address=:80"
+      # Cloudflare proxy ranges: https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6
+      - "--entrypoints.web.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    labels:
+      - "traefik.enable=true"
+      # Used by the routers of all frontends
+      - "traefik.http.middlewares.frontend-compress.compress.minresponsebodybytes=1024"
+      - "traefik.http.middlewares.frontend-compress.compress.encodings=gzip,br,zstd"
+      - "traefik.http.middlewares.frontend-compress.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,application/json,text/x-component,image/svg+xml,text/plain,application/xml,text/xml,application/manifest+json,image/x-icon"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    restart: unless-stopped
+    networks:
+      - publicnet
+      - mainnet
+
+  api:
+    container_name: api
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=true"
+      # Any host except metrics.*
+      - "traefik.http.routers.api.rule=(Path(`/health`) || PathPrefix(`/api`) || PathPrefix(`/socket.io`)) && !HostRegexp(`^metrics\\.`)"
+      - "traefik.http.routers.api.service=api"
+      - "traefik.http.routers.api.priority=10"
+      - "traefik.http.services.api.loadbalancer.server.port=8000"
+
+      - "traefik.http.middlewares.api-compress.compress.minresponsebodybytes=1024"
+      - "traefik.http.middlewares.api-compress.compress.encodings=gzip,br,zstd"
+      - "traefik.http.middlewares.api-compress.compress.includedcontenttypes=application/json"
+      - "traefik.http.routers.api.middlewares=api-compress"
+    volumes:
+      - ./settings.yaml:/app/settings.yaml:ro
+      - media:/app/media:rw
+    networks:
+      - publicnet
+      - mainnet
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:19.0-alpine
+    container_name: postgres
+    command: -c config_file=/etc/postgresql.conf
+    environment:
+      PGDATA: /var/lib/postgresql/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./deployment/postgresql.conf:/etc/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - mainnet
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.10-alpine
+    container_name: redis
+    command: redis-server /etc/redis.conf
+    working_dir: /data
+    mem_limit: 256m
+    volumes:
+      - ./deployment/redis.conf:/etc/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - mainnet
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.31.3-alpine
+    container_name: nginx
+    volumes:
+      - ./deployment/nginx.conf:/etc/nginx/nginx.conf:ro
+      - media:/app/media:ro
+      - ./deployment/static:/app/static:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nginx.rule=PathPrefix(`/media/`) || PathPrefix(`/static/`)"
+      - "traefik.http.routers.nginx.service=nginx"
+      - "traefik.http.routers.nginx.priority=10"
+      - "traefik.http.services.nginx.loadbalancer.server.port=8888"
+    networks:
+      - publicnet
+    restart: unless-stopped
+
+  # Removed by deploy.ts when deployment.metrics.enabled is false; protected by basic auth
+  metrics:
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    pid: "host"
+    privileged: true
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    environment:
+      GLANCES_OPT: "-w"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.metrics.rule=HostRegexp(`^metrics\\.`)"
+      - "traefik.http.routers.metrics.service=metrics"
+      - "traefik.http.services.metrics.loadbalancer.server.port=61208"
+    networks:
+      - publicnet
+    restart: unless-stopped
+
+volumes:
+  media:
+  postgres_data:
+
+networks:
+  mainnet:
+  publicnet:

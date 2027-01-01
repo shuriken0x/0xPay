@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798658164143,
+      "tag": "0000_baseline",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798725810360,
+      "tag": "0001_add_platform_settings_and_currency_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798735956842,
+      "tag": "0002_drop_payouts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798744266655,
+      "tag": "0003_treasury_clearing_and_utxo_consolidation",
+      "breakpoints": true
+    }
+  ]
+}

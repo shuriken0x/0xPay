@@ -1,0 +1,57 @@
+# Copy this file to settings.yaml and replace every placeholder value before deploying.
+# settings.yaml is git-ignored and validated by tools/devops/src/schema.ts and apps/api.
+
+postgres:
+  host: postgres
+  port: 5432
+  user: 0xpay
+  password: change-me-postgres-password
+  db: 0xpay
+
+redis:
+  host: redis
+  port: 6379
+  db: 0
+
+api:
+  user: admin@example.com
+  password: ChangeMeAdmin123!
+  # Must be exactly 64 characters — replace with a cryptographically random value
+  sessionSecret: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  # Separate 64-char hex HD wallet root seed (never reuse sessionSecret; rotating this changes all derived wallets)
+  masterSeed: "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+  jwtPrivateKey: "change-me-jwt-private-key"
+  image: registry.example.com/0xpay/api
+
+web:
+  domain: pay.example.com
+  image: registry.example.com/0xpay/web
+
+networks: {}
+
+sentry:
+  enabled: false
+  environment: production
+  tracesSampleRate: 0.1
+  replaysOnErrorSampleRate: 1
+  replaysSessionSampleRate: 0
+  sendDefaultPii: false
+
+deployment:
+  projectName: 0xpay
+  appDir: /srv/0xpay
+  ssh:
+    host: 203.0.113.10
+    port: 22
+    user: root
+    privateKeyPath: ~/.ssh/id_ed25519
+    # Optional password fallback instead of privateKeyPath:
+    # password: change-me-ssh-password
+  basicAuth:
+    user: admin
+    password: change-me-basic-auth
+  restic:
+    local: ./backups/restic
+    password: change-me-restic-password
+  metrics:
+    enabled: false

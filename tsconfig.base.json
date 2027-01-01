@@ -1,0 +1,65 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": [
+      "es2023",
+      "dom",
+      "dom.iterable"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "noImplicitOverride": false,
+    "noPropertyAccessFromIndexSignature": false,
+    "noImplicitReturns": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noEmit": true,
+    // Only for Vite/Vitest config files, which Vite loads itself: import "../../vitest.shared.ts"
+    "allowImportingTsExtensions": true,
+    "types": [],
+    "paths": {
+      "@share": [
+        "./libs/share/src/index.ts"
+      ],
+      "@share/*": [
+        "./libs/share/src/lib/*"
+      ],
+      "@mq": [
+        "./libs/mq/src/index.ts"
+      ],
+      "@mq/*": [
+        "./libs/mq/src/lib/*"
+      ],
+      "@chains": [
+        "./libs/chains/src/index.ts"
+      ],
+      "@chains/*": [
+        "./libs/chains/src/lib/*"
+      ],
+      "@client/*": [
+        "./libs/client/src/*"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp",
+    "deployment",
+    "dist",
+    "standalone",
+    "cache",
+    "**/.next",
+    "**/.next-dev",
+    "coverage",
+    "media",
+    "**/*.mmdb"
+  ]
+}

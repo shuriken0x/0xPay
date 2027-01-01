@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "multer"]
+  },
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts",
+    "../../libs/share/src",
+    "../../libs/mq/src"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "plugins": [
+	"prettier-plugin-organize-imports",
+	"prettier-plugin-tailwindcss"
+  ],
+  "tailwindAttributes": [
+	"*className"
+  ],
+  "tailwindFunctions": [
+	"cn",
+	"clsx",
+	"twMerge",
+	"tw",
+	"cx"
+  ],
+  "tailwindPreserveWhitespace": false,
+  "semi": false,
+  "tailwindPreserveDuplicates": false,
+  "organizeImportsSkipDestructiveCodeActions": true,
+  "printWidth": 120,
+  "bracketSameLine": false
+}
+

@@ -1,0 +1,6 @@
+{
+  "*.{js,ts,tsx,jsx}": ["prettier --write", "eslint --max-warnings=0"],
+  "*.{json,css}": ["prettier --write"],
+  "tools/*.sh": ["shellcheck"],
+  ".git-hooks/*": ["shellcheck"]
+}

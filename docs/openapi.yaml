@@ -1,0 +1,444 @@
+openapi: 3.1.0
+info:
+  title: 0xPay Merchant & Admin API
+  version: 2.0.0
+  description: >
+    Self-hosted, non-custodial multi-chain cryptocurrency payment gateway API.
+    Maintains full backwards compatibility with 0xPay v1 Invoice, Charge, Payout, and HMAC-SHA256 Webhook contracts.
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:3200
+    description: Local development reverse proxy
+
+components:
+  securitySchemes:
+    ProjectBasicAuth:
+      type: http
+      scheme: basic
+      description: Project credentials encoded as Basic Auth (`PROJECT_ID:PROJECT_SECRET`).
+    AdminSessionCookie:
+      type: apiKey
+      in: cookie
+      name: 0xpay_sid
+      description: HTTP-only PostgreSQL session cookie issued by `POST /api/auth/sign-in` (used for SSR & JWT refresh).
+    AdminBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived HS256 JWT access token issued by `/api/auth/sign-in` and `/api/auth/refresh-token`.
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 128
+      description: Optional client-generated key guaranteeing idempotent creation requests per project.
+
+  schemas:
+    Blockchain:
+      type: string
+      enum:
+        - bitcoin
+        - litecoin
+        - dogecoin
+        - ethereum
+        - polygon
+        - bsc
+        - arbitrum
+        - base
+        - avalanche
+        - optimism
+        - solana
+        - tron
+        - ton
+        - ripple
+        - monero
+    Token:
+      type: string
+      enum:
+        - ETH
+        - BTC
+        - TRX
+        - XMR
+        - SOL
+        - GRAM
+        - BNB
+        - POL
+        - USDT
+        - USDC
+        - LTC
+        - DAI
+        - XRP
+        - ARB
+        - AVAX
+        - OP
+        - USDS
+        - LINK
+        - DOGE
+    FiatCurrency:
+      type: string
+      enum: [USD, EUR, RUB]
+    InvoiceStatus:
+      type: string
+      enum: [pending, underpaid, paid, overpaid, expired]
+    PayoutStatus:
+      type: string
+      enum: [planned, transaction-created, broadcasted, completed, failed]
+
+    CreateInvoiceRequest:
+      type: object
+      required: [token, blockchain, price]
+      properties:
+        token:
+          $ref: "#/components/schemas/Token"
+        blockchain:
+          $ref: "#/components/schemas/Blockchain"
+        price:
+          type: object
+          required: [amount, currency]
+          properties:
+            amount:
+              type: string
+              pattern: '^\\d+(\\.\\d+)?$'
+              example: "100.00"
+            currency:
+              oneOf:
+                - $ref: "#/components/schemas/FiatCurrency"
+                - $ref: "#/components/schemas/Token"
+        reference:
+          type: [string, "null"]
+          maxLength: 255
+          default: null
+
+    InvoiceResponse:
+      type: object
+      required: [id, token, blockchain, address, status, rates, pricing, totals, meta, walletId, txs, projectId, expiresAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        token:
+          $ref: "#/components/schemas/Token"
+        blockchain:
+          $ref: "#/components/schemas/Blockchain"
+        address:
+          type: string
+        status:
+          $ref: "#/components/schemas/InvoiceStatus"
+        rates:
+          type: object
+          properties:
+            vsFiat: { type: string }
+            vsCrypto: { type: string }
+        pricing:
+          type: object
+          properties:
+            fiat:
+              type: object
+              properties:
+                amount: { type: string }
+                currency: { $ref: "#/components/schemas/FiatCurrency" }
+            crypto:
+              type: object
+              properties:
+                amount: { type: string }
+                currency: { $ref: "#/components/schemas/Token" }
+        totals:
+          type: object
+          properties:
+            confirmed: { type: string }
+            pending: { type: string }
+            remaining: { type: string }
+        meta:
+          type: object
+          properties:
+            memo: { type: [string, "null"] }
+            reference: { type: [string, "null"] }
+            tolerancePercent: { type: number }
+        walletId:
+          type: string
+        txs:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              txid: { type: string }
+              amount: { type: string }
+              status: { type: string, enum: [pending, confirmed, failed] }
+              detectedAt: { type: string, format: date-time }
+        projectId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateChargeRequest:
+      type: object
+      required: [blockchains]
+      properties:
+        reference:
+          type: [string, "null"]
+          maxLength: 255
+          default: null
+        blockchains:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Blockchain"
+
+    ChargeResponse:
+      type: object
+      required: [id, reference, memo, addresses, projectId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: [string, "null"] }
+        memo: { type: [string, "null"] }
+        addresses:
+          type: object
+          additionalProperties: { type: string }
+        projectId: { type: [string, "null"], format: uuid }
+        createdAt: { type: string, format: date-time }
+
+    CreatePayoutRequest:
+      type: object
+      required: [amount, token, blockchain, recipient]
+      properties:
+        amount:
+          type: string
+          pattern: '^\\d+(\\.\\d+)?$'
+        token:
+          $ref: "#/components/schemas/Token"
+        blockchain:
+          $ref: "#/components/schemas/Blockchain"
+        recipient:
+          type: string
+          minLength: 1
+          maxLength: 255
+        reference:
+          type: [string, "null"]
+          maxLength: 255
+          default: null
+
+    PayoutResponse:
+      type: object
+      required: [id, amount, token, blockchain, recipient, status, reference, feeCost, tx, errorMessage, finishedAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        amount: { type: string }
+        token: { $ref: "#/components/schemas/Token" }
+        blockchain: { $ref: "#/components/schemas/Blockchain" }
+        recipient: { type: string }
+        status: { $ref: "#/components/schemas/PayoutStatus" }
+        reference: { type: [string, "null"] }
+        feeCost: { type: string }
+        tx:
+          type: [object, "null"]
+          properties:
+            txid: { type: string }
+            raw: { type: string }
+        errorMessage: { type: [string, "null"] }
+        finishedAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service liveness and PostgreSQL/Redis readiness check
+      responses:
+        "200":
+          description: Healthy service status
+
+  /api/invoice/create:
+    post:
+      tags: [Invoice]
+      summary: Create a time-bound payment invoice
+      security:
+        - ProjectBasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvoiceRequest"
+      responses:
+        "200":
+          description: Created invoice object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvoiceResponse"
+
+  /api/invoice/retrieve:
+    get:
+      tags: [Invoice]
+      summary: Retrieve an invoice by UUID (supports both Basic Auth and public hosted checkout lookups)
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Latest invoice state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvoiceResponse"
+
+  /api/charge/create:
+    post:
+      tags: [Charge]
+      summary: Create a permanent multi-chain receiving address set
+      security:
+        - ProjectBasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChargeRequest"
+      responses:
+        "200":
+          description: Created charge object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeResponse"
+
+  /api/charge/retrieve:
+    get:
+      tags: [Charge]
+      summary: Retrieve a charge by UUID
+      security:
+        - ProjectBasicAuth: []
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Charge object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeResponse"
+
+  /api/payout/create:
+    post:
+      tags: [Payout]
+      summary: Create an outgoing cryptocurrency payout
+      security:
+        - ProjectBasicAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePayoutRequest"
+      responses:
+        "200":
+          description: Planned payout object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutResponse"
+
+  /api/payout/retrieve:
+    get:
+      tags: [Payout]
+      summary: Retrieve payout status by UUID
+      security:
+        - ProjectBasicAuth: []
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Payout object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutResponse"
+
+  /api/auth/sign-in:
+    post:
+      tags: [Auth]
+      summary: Sign in, establish PostgreSQL session cookie, and issue HS256 JWT access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+                rememberMe: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Short-lived JWT accessToken and authenticated user profile
+
+  /api/auth/refresh-token:
+    post:
+      tags: [Auth]
+      summary: Issue a fresh HS256 JWT access token using the httpOnly session cookie
+      security:
+        - AdminSessionCookie: []
+      responses:
+        "200":
+          description: Fresh accessToken and user profile
+
+  /api/auth/get-me-by-session:
+    get:
+      tags: [Auth]
+      summary: Resolve current user on Next.js SSR from httpOnly session cookie (returns null if unauthenticated)
+      security:
+        - AdminSessionCookie: []
+      responses:
+        "200":
+          description: Current user or null
+
+  /api/auth/sign-out:
+    post:
+      tags: [Auth]
+      summary: Destroy server-side session and clear cookie
+      responses:
+        "200":
+          description: Signed out
+
+  /api/admin/overview:
+    get:
+      tags: [Admin]
+      summary: Overview KPIs, live double-entry ledger integrity audit, and deposit balances
+      security:
+        - AdminBearerAuth: []
+      responses:
+        "200":
+          description: Overview snapshot

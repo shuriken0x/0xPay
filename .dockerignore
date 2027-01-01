@@ -1,0 +1,42 @@
+# Allowlist: the build context contains only what apps/api/Dockerfile and apps/web/Dockerfile copy.
+# Everything else (dot files, docs, deployment, agent artifacts, local settings) stays out of the image.
+*
+
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!turbo.json
+!apps
+!libs
+!tools/devops/package.json
+!assets
+
+# Build output, dependencies and caches inside the allowed directories
+**/node_modules
+**/dist
+**/standalone
+**/.next
+**/.next-dev
+**/.turbo
+**/coverage
+**/tmp
+**/out-tsc
+**/tsconfig.tsbuildinfo
+**/next-env.d.ts
+
+# Dot files and directories, local settings and secrets
+**/.*
+**/*settings.yaml
+**/.env*
+
+# Documentation and agent instructions
+**/*.md
+**/docs
+
+# Tests are not built into images: excluding them keeps the build layers cached when only tests change
+**/*.spec.*
+**/*.test.*
+**/vitest.config.*
+**/vitest.setup.*
+apps/api/test

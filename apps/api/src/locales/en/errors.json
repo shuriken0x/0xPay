@@ -1,0 +1,34 @@
+{
+  "auth": {
+    "banned": "You are banned",
+    "invalidCredentials": "Invalid credentials",
+    "sessionNotExists": "Session does not exist",
+    "oidcNotConfigured": "This sign-in provider is not configured",
+    "oidcInvalidState": "Authorization session expired. Please try signing in again",
+    "oidcExchangeFailed": "Unable to complete external sign-in. Please try again",
+    "mfaSessionExpired": "Your verification session has expired. Please sign in again.",
+    "invalidTwoFactorCode": "Invalid 2FA code. Please try again."
+  },
+  "user": {
+    "notFound": "User not found",
+    "emailTaken": "Email is already in use",
+    "selfLockout": "You cannot change your own role or ban yourself",
+    "invalidInitialAdmin": "Server error",
+    "credentialsAlreadySet": "Email and password are already set for this account"
+  },
+  "referral": {
+    "cycle": "You cannot use the referral code of someone you referred"
+  },
+  "common": {
+    "validationFailed": "Validation failed",
+    "internal": "Server error",
+    "unauthorized": "Unauthorized",
+    "forbidden": "Access denied",
+    "rateLimited": "Too many requests",
+    "invalidCursor": "Invalid pagination cursor"
+  },
+  "support": {
+    "chatMutedPermanently": "Sending messages in support chat is disabled",
+    "chatMutedUntil": "Sending messages in support chat is temporarily restricted"
+  }
+}

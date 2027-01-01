@@ -1,0 +1,42 @@
+#!/bin/sh
+echo "pre-push is running"
+
+# A Git hook started from an IDE does not read the shell profile, so PATH lacks the standalone pnpm and the Node
+# from nvm. Without them the hook falls back to an old corepack that cannot run pnpm 12.
+export PATH="$HOME/.local/share/pnpm/bin:$PATH"
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+# shellcheck source=/dev/null
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+set -u
+
+if command -v pnpm >/dev/null 2>&1; then
+  if git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+    pnpm test:changed
+  elif git rev-parse --verify --quiet main >/dev/null 2>&1; then
+    pnpm exec turbo run test --affected -- --changed main
+  else
+    pnpm test:quiet
+  fi
+elif command -v corepack >/dev/null 2>&1; then
+  if git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+    corepack pnpm test:changed
+  elif git rev-parse --verify --quiet main >/dev/null 2>&1; then
+    corepack pnpm exec turbo run test --affected -- --changed main
+  else
+    corepack pnpm test:quiet
+  fi
+else
+  echo "Could not find pnpm or Corepack in the Git hook PATH." >&2
+  exit 1
+fi
+
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  echo "node: $(command -v node)  pnpm: $(command -v pnpm)" >&2
+  echo "pre-push failed: affected unit tests did not pass." >&2
+  exit "$status"
+fi
+
+echo "pre-push passed: affected unit tests succeeded."
