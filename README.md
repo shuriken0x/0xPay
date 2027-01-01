@@ -1,5 +1,7 @@
 # 0xPay
 
+![0xPay — Crypto Payment Gateway](./docs/static/images/preview.png)
+
 Self-hosted, non-custodial multi-chain cryptocurrency payment gateway engineered for strict financial correctness.
 
 Built with **TypeScript 7**, **NestJS 12**, **Drizzle ORM**, **PostgreSQL 19 (`pg-boss`)**, **Next.js 16**, and an **append-only Double-Entry Ledger** across **7 blockchain families (15 networks)**.
