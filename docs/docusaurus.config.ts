@@ -10,7 +10,7 @@ const isDevelopment = process.env.NODE_ENV === "development"
 const config: Config = {
   title: "0xPay",
   tagline: "Crypto Payment Gateway",
-  favicon: "images/favicon.ico",
+  favicon: "images/favicon.svg",
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -98,7 +98,7 @@ const config: Config = {
       title: "0xPay",
       logo: {
         alt: "Logo",
-        src: "images/logo.png",
+        src: "images/logo.svg",
       },
       items: [
         {

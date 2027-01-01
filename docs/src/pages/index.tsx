@@ -29,7 +29,7 @@ export default function HomePage() {
             margin: "0 auto 24px",
           }}
         >
-          <img src={useBaseUrl("/images/logo.png")} />
+          <img src={useBaseUrl("/images/logo.svg")} alt="0xPay" width={80} height={80} />
         </div>
 
         <h1
